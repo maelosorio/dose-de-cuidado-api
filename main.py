@@ -2,7 +2,9 @@ from contextlib import asynccontextmanager
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pwdlib import PasswordHash
+from pwdlib.hashers.bcrypt import BcryptHasher
 from sqlmodel import Session, select
 
 from auth import criar_token, get_usuario_atual
@@ -18,7 +20,7 @@ from schemas import (
     UsuarioPublico,
 )
 
-senha_hash = PasswordHash.recommended()
+senha_hash = PasswordHash((BcryptHasher(),))
 
 
 @asynccontextmanager
@@ -28,6 +30,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+# Libera o front-end (Vite) a chamar a API pelo navegador
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
