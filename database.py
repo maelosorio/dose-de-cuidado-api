@@ -1,8 +1,14 @@
+import os
+
 from sqlmodel import Session, SQLModel, create_engine
 
 import models  # noqa: F401
 
-engine = create_engine("sqlite:///dose_de_cuidado.db")
+# No Render, DATABASE_URL aponta para o PostgreSQL.
+# No PC, sem essa variável, continua usando o SQLite.
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///dose_de_cuidado.db")
+
+engine = create_engine(DATABASE_URL)
 
 
 def criar_tabelas():
