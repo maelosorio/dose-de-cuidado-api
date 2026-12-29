@@ -151,6 +151,15 @@ def excluir_medicamento(
     if not medicamento or medicamento.usuario_id != usuario.id:
         raise HTTPException(status_code=404, detail="Medicamento não encontrado")
 
+    # Apaga primeiro as doses: o banco não deixa excluir um medicamento
+    # enquanto existirem doses ligadas a ele
+    doses = session.exec(
+        select(Dose).where(Dose.medicamento_id == medicamento_id)
+    ).all()
+    for dose in doses:
+        session.delete(dose)
+    session.flush()
+
     session.delete(medicamento)
     session.commit()
 
