@@ -13,7 +13,7 @@ from models import Usuario
 # Em produção (Render) essa chave vem de uma variável de ambiente
 SECRET_KEY = os.getenv("SECRET_KEY", "chave-so-para-desenvolvimento")
 ALGORITHM = "HS256"
-EXPIRA_EM_MINUTOS = 60
+EXPIRA_EM_MINUTOS = 12 * 60  # 12 horas
 
 seguranca = HTTPBearer()
 
